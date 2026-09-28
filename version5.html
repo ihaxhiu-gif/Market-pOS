@@ -1,264 +1,549 @@
 <!DOCTYPE html>
 <html lang="sq">
 <head>
-<meta charset="UTF-8">
-<title>POS Market – FINAL ABSOLUT</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Market Ultra Final</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #27ae60;
+            --accent-color: #e74c3c;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+        }
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-<style>
-body{margin:0;font-family:Segoe UI;background:#eef2f7}
-header{background:#1e293b;color:#fff;padding:15px}
-nav button{margin:4px;padding:10px;border:none;border-radius:10px;background:#334155;color:#fff}
-section{display:none;padding:15px}
-section.active{display:block}
-.card{background:#fff;padding:15px;border-radius:14px;margin-bottom:12px;box-shadow:0 8px 18px rgba(0,0,0,.1)}
-input,button{padding:8px;border-radius:8px;border:1px solid #cbd5f5}
-button{background:#2563eb;color:#fff;font-weight:600;margin:3px}
-table{width:100%;border-collapse:collapse;margin-top:10px}
-th,td{padding:6px;border-bottom:1px solid #e5e7eb;text-align:center}
-th{background:#f1f5f9}
-.admin{display:none}
-.qtyBtn{padding:4px 8px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999}
-.modal-content{background:#fff;margin:80px auto;padding:15px;width:95%;max-width:420px;border-radius:14px}
-</style>
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-<script src="https://unpkg.com/@ericblade/quagga2/dist/quagga.js"></script>
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        #sidebar .logo {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        #sidebar nav ul {
+            list-style: none;
+        }
+
+        #sidebar nav ul li a {
+            display: block;
+            padding: 12px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        #sidebar nav ul li a:hover, #sidebar nav ul li a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        /* Main Content Layout */
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .view-section {
+            display: none;
+            padding: 25px;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* POS View Layout */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 120px);
+        }
+
+        .pos-left, .pos-right {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Cart Table */
+        .cart-table-container {
+            flex: 1;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        table th, table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background-color: #f1f3f5;
+        }
+
+        /* Elements & Inputs */
+        input, select, button {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--primary-color);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success { background-color: var(--secondary-color); }
+        .btn-danger { background-color: var(--accent-color); }
+
+        .totals-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .totals-row.grand-total {
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--secondary-color);
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background-color: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body>
 
-<header>
-<h2>🛒 POS Market</h2>
-<nav id="menu" style="display:none">
-<button onclick="openSec('prod')" class="admin">Stok</button>
-<button onclick="openSec('sale')">Shitje</button>
-<button onclick="openSec('bil')" class="admin">Bilanc</button>
-<button onclick="logout()">Dil</button>
-</nav>
-</header>
+    <aside id="sidebar">
+        <div class="logo">POS Market Ultra</div>
+        <nav>
+            <ul>
+                <li><a onclick="App.showSection('pos-view')" class="active">Kasa (POS)</a></li>
+                <li><a onclick="App.showSection('inventory-view')">Stoku & Produktet</a></li>
+                <li><a onclick="App.showSection('suppliers-view')">Furnizuesit</a></li>
+                <li><a onclick="App.showSection('reports-view')">Raportet & Bilanci</a></li>
+                <li><a onclick="App.showSection('loyalty-view')">Klientët (Loyalty)</a></li>
+            </ul>
+        </nav>
+    </aside>
 
-<!-- LOGIN -->
-<section id="loginSec" class="active">
-<div class="card">
-<h3>Login</h3>
-<input id="u" placeholder="User">
-<input id="p" type="password">
-<button onclick="doLogin()">Hyr</button>
-<p id="msg" style="color:red"></p>
-</div>
-</section>
+    <main id="main-content">
+        <header>
+            <h2 id="section-title">Kasa (POS)</h2>
+            <div class="user-info">
+                <span>Roli: <strong id="user-role">Kasier</strong></span>
+                <button class="btn btn-danger" onclick="App.logout()">Dil</button>
+            </div>
+        </header>
 
-<!-- STOK -->
-<section id="prod">
-<div class="card admin">
-<h3>Shto Produkt</h3>
-<input id="pn" placeholder="Emri">
-<input id="pb" placeholder="Barkodi">
-<input id="pp" type="number" placeholder="Çmimi">
-<input id="ps" type="number" placeholder="Sasia">
-<button onclick="addProduct()">➕ Shto</button>
-<button onclick="openCam('stock','environment')">📷 Mbrapa</button>
-<button onclick="openCam('stock','user')">🤳 Para</button>
-</div>
-<table id="prodTable"></table>
-</section>
+        <!-- Dynamic Content Sections -->
+        <section id="pos-view" class="view-section active">
+            <div class="pos-container">
+                <div class="pos-left">
+                    <input type="text" id="barcode-input" placeholder="Skano barodin ose kërko produktin..." autofocus oninput="POS.handleSearch(this.value)">
+                    <div class="product-grid" id="product-grid"></div>
+                </div>
+                <div class="pos-right">
+                    <h3>Fatura e Shitjes</h3>
+                    <div class="cart-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produkt</th>
+                                    <th>Sasi</th>
+                                    <th>Çmim</th>
+                                    <th>Anulo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-items"></tbody>
+                        </table>
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-row">
+                            <span>Nëntotali:</span>
+                            <span id="cart-subtotal">0 ALL</span>
+                        </div>
+                        <div class="totals-row">
+                            <span>Zbritje:</span>
+                            <input type="number" id="cart-discount" value="0" min="0" style="width:80px" onchange="POS.updateTotals()">
+                        </div>
+                        <div class="totals-row grand-total">
+                            <span>Totali:</span>
+                            <span id="cart-total">0 ALL</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" style="width:100%; padding: 15px;" onclick="POS.checkout()">Kryej Shitjen</button>
+                </div>
+            </div>
+        </section>
 
-<!-- SHITJE -->
-<section id="sale">
-<div class="card">
-<input id="saleScan" placeholder="Emër / Barkod / Scan USB" autofocus>
-<button onclick="manualAdd()">➕ Shto</button>
-<button onclick="openCam('sale','environment')">📷 Mbrapa</button>
-<button onclick="openCam('sale','user')">🤳 Para</button>
-</div>
+        <section id="inventory-view" class="view-section">
+            <h3>Menaxhimi i Stokut</h3>
+            <p>Lista e produkteve dhe përditësimi i stokut.</p>
+        </section>
 
-<div class="card">
-<table id="saleTable"></table>
-<h3>Total: <span id="tot">0</span> ALL</h3>
-<input id="paid" type="number" placeholder="Lekë nga klienti">
-<h3>Kusur / Mungesë: <span id="change">0</span></h3>
-<button onclick="pay()">Paguaj</button>
-<button onclick="cancel()">Anulo</button>
-</div>
-</section>
+        <section id="suppliers-view" class="view-section">
+            <h3>Menaxhimi i Furnizuesve</h3>
+            <p>Regjistri i furnizuesve dhe faturat e hapura.</p>
+        </section>
 
-<!-- BILANC -->
-<section id="bil" class="admin">
-<div class="card">
-<h3>Bilanci Ditor</h3>
-<p>Sistemi: <b><span id="daily">0</span> ALL</b></p>
-<input id="cashReal" type="number" placeholder="Shuma reale në arkë">
-<p>Diferenca: <b><span id="diff">0</span></b></p>
-<button onclick="closeDay()">Mbyll Ditën</button>
-</div>
-</section>
+        <section id="reports-view" class="view-section">
+            <h3>Raportet & Bilanci Ditor</h3>
+            <p>Statistikat e shitjeve dhe bilanci ditor.</p>
+        </section>
 
-<!-- CAMERA -->
-<div class="modal" id="cam">
-<div class="modal-content">
-<h3>Scan Barcode</h3>
-<div id="scanner" style="height:260px"></div>
-<button onclick="stopCam()">Mbyll</button>
-</div>
-</div>
+        <section id="loyalty-view" class="view-section">
+            <h3>Programi i Besnikërisë (Loyalty)</h3>
+            <p>Kujdesi dhe pikët për klientët VIP.</p>
+        </section>
+    </main>
 
-<script>
-/* USERS */
-const users=[{u:'admin',p:'admin',r:'admin'},{u:'kasier',p:'kasier',r:'kasier'}];
-let role=null, scanTarget=null, scanLock=false, camMode='environment';
+    <div id="toast-container"></div>
 
-let products=JSON.parse(localStorage.getItem('p')||'[]');
-let sales=[];
-let daily=+localStorage.getItem('daily')||0;
+    <script>
+        /**
+         * System Core Module
+         */
+        const App = (() => {
+            const state = {
+                products: [],
+                cart: [],
+                user: { role: 'admin', name: 'Admin' }
+            };
 
-/* LOGIN */
-function doLogin(){
-let f=users.find(x=>x.u===u.value&&x.p===p.value);
-if(!f)return msg.textContent='Gabim login';
-role=f.r;
-loginSec.style.display='none';
-menu.style.display='block';
-document.querySelectorAll('.admin').forEach(e=>e.style.display=role==='admin'?'block':'none');
-openSec('sale'); renderProducts(); updateDaily();
-}
-function logout(){location.reload();}
-function openSec(id){
-document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-}
+            const init = () => {
+                loadInitialData();
+                POS.init();
+            };
 
-/* STOK */
-function addProduct(){
-products.push({n:pn.value,b:pb.value,p:+pp.value,s:+ps.value});
-store();
-pn.value=pb.value=pp.value=ps.value='';
-}
-function renderProducts(){
-prodTable.innerHTML='<tr><th>Emër</th><th>Barkod</th><th>Çmim</th><th>Stok</th><th>❌</th></tr>';
-products.forEach((p,i)=>{
-prodTable.innerHTML+=`
-<tr>
-<td><input value="${p.n}" onchange="products[${i}].n=this.value;store()"></td>
-<td><input value="${p.b}" onchange="products[${i}].b=this.value;store()"></td>
-<td><input type="number" value="${p.p}" onchange="products[${i}].p=+this.value;store()"></td>
-<td><input type="number" value="${p.s}" onchange="products[${i}].s=+this.value;store()"></td>
-<td><button onclick="products.splice(${i},1);store()">🗑️</button></td>
-</tr>`;
-});
-}
+            const loadInitialData = () => {
+                try {
+                    const localProducts = localStorage.getItem('pos_products');
+                    if (localProducts) {
+                        state.products = JSON.parse(localProducts);
+                    } else {
+                        // Seed Demo Data
+                        state.products = [
+                            { id: '1', barcode: '1001', name: 'Ujë Tepelene 1.5L', price: 60, stock: 50 },
+                            { id: '2', barcode: '1002', name: 'Buka e Boshit', price: 100, stock: 30 },
+                            { id: '3', barcode: '1003', name: 'Kafe Lavazza 250g', price: 450, stock: 15 }
+                        ];
+                        saveProducts();
+                    }
+                } catch (e) {
+                    showToast('Gabim në ngarkimin e të dhënave', 'danger');
+                }
+            };
 
-/* SHITJE */
-function addToSale(p){
-if(p.s<1)return alert('Stoku = 0');
-let s=sales.find(x=>x.b===p.b);
-if(s){ if(s.q+1>p.s)return; s.q++; }
-else sales.push({b:p.b,n:p.n,p:p.p,q:1});
-drawSale();
-}
-function manualAdd(){
-let v=saleScan.value.trim().toLowerCase();
-let p=products.find(x=>x.b===v||x.n.toLowerCase().includes(v));
-if(!p)return alert('Nuk u gjet');
-addToSale(p); saleScan.value='';
-}
-saleScan.addEventListener('keydown',e=>{if(e.key==='Enter')manualAdd();});
+            const saveProducts = () => {
+                try {
+                    localStorage.setItem('pos_products', JSON.stringify(state.products));
+                } catch (e) {
+                    showToast('Memoria lokale është plot!', 'danger');
+                }
+            };
 
-/* SHITJE + LLOGARITJE */
-function drawSale(){
-saleTable.innerHTML='<tr><th>Produkt</th><th>Sasi</th><th>Total</th><th></th></tr>';
-sales.forEach((x,i)=>{
-saleTable.innerHTML+=`
-<tr>
-<td>${x.n}</td>
-<td>
-<button class="qtyBtn" onclick="x.q--; if(x.q<1)sales.splice(${i},1); drawSale()">➖</button>
-${x.q}
-<button class="qtyBtn" onclick="if(x.q<products.find(p=>p.b===x.b).s)x.q++; drawSale()">➕</button>
-</td>
-<td>${x.q*x.p}</td>
-<td><button onclick="sales.splice(${i},1);drawSale()">🗑️</button></td>
-</tr>`;
-});
-recalc();
-}
-function recalc(){
-let total=0; sales.forEach(x=>total+=x.q*x.p);
-tot.textContent=total;
-let diff=(+paid.value||0)-total;
-change.textContent=diff<0?`Mungojnë ${Math.abs(diff)} ALL`:diff+' ALL';
-change.style.color=diff<0?'red':'green';
-}
-paid.addEventListener('input',recalc);
+            const showSection = (sectionId) => {
+                document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+                document.querySelectorAll('#sidebar nav a').forEach(a => a.classList.remove('active'));
+                
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.classList.add('active');
+                    document.getElementById('section-title').innerText = event.target.innerText;
+                    event.target.classList.add('active');
+                }
+            };
 
-/* 📷 CAMERA PARA / MBRAPA */
-function openCam(target,mode){
-scanTarget=target;
-camMode=mode;
-scanLock=false;
-cam.style.display='block';
+            const sanitizeHTML = (str) => {
+                const temp = document.createElement('div');
+                temp.textContent = str;
+                return temp.innerHTML;
+            };
 
-Quagga.init({
-inputStream:{
-type:"LiveStream",
-target:document.querySelector('#scanner'),
-constraints:{
-facingMode:{ ideal: camMode },
-width:{ ideal:640 },
-height:{ ideal:480 }
-}
-},
-locator:{patchSize:"medium",halfSample:true},
-decoder:{readers:["ean_reader","ean_8_reader","code_128_reader","upc_reader"]},
-locate:true
-},err=>{
-if(err){alert("Kamera nuk u hap (HTTPS / leje)");return;}
-Quagga.start();
-});
+            const showToast = (message, type = 'info') => {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerText = message;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            };
 
-Quagga.onDetected(d=>{
-if(scanLock)return;
-scanLock=true;
-let code=d.codeResult.code;
-if(scanTarget==='stock')pb.value=code;
-if(scanTarget==='sale'){
-let p=products.find(x=>x.b===code);
-if(p)addToSale(p);
-}
-setTimeout(stopCam,400);
-});
-}
+            const logout = () => {
+                showToast('U çkyçët me sukses.');
+            };
 
-function stopCam(){Quagga.stop();cam.style.display='none';}
+            return { state, init, saveProducts, showSection, sanitizeHTML, showToast, logout };
+        })();
 
-/* PAGESA & BILANC */
-function pay(){
-let total=+tot.textContent, cash=+paid.value||0;
-if(cash<total)return alert('Shumë e pamjaftueshme');
-sales.forEach(x=>products.find(p=>p.b===x.b).s-=x.q);
-daily+=total; localStorage.setItem('daily',daily);
-store(); cancel(); updateDaily();
-}
-function cancel(){
-sales=[]; saleTable.innerHTML='';
-tot.textContent=0; paid.value=''; change.textContent=0;
-}
-function updateDaily(){dailyEl.textContent=daily;}
-cashReal.addEventListener('input',()=>{
-let d=(+cashReal.value||0)-daily;
-diff.textContent=d+' ALL'; diff.style.color=d<0?'red':'green';
-});
-function closeDay(){
-alert(`Sistemi: ${daily} ALL\nArka: ${cashReal.value} ALL\nDiferenca: ${cashReal.value-daily} ALL`);
-daily=0; localStorage.setItem('daily',0);
-cashReal.value=''; updateDaily(); diff.textContent=0;
-}
+        /**
+         * POS Operations Module
+         */
+        const POS = (() => {
+            const init = () => {
+                renderProductGrid(App.state.products);
+            };
 
-/* UTIL */
-function store(){localStorage.setItem('p',JSON.stringify(products)); renderProducts();}
-const dailyEl=document.getElementById('daily');
-</script>
+            const renderProductGrid = (items) => {
+                const grid = document.getElementById('product-grid');
+                grid.innerHTML = '';
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.onclick = () => addToCart(item.id);
+                    card.innerHTML = `
+                        <h4>${App.sanitizeHTML(item.name)}</h4>
+                        <p>${item.price} ALL</p>
+                        <small>Stoku: ${item.stock}</small>
+                    `;
+                    grid.appendChild(card);
+                });
+            };
 
+            const handleSearch = (query) => {
+                const q = query.trim().toLowerCase();
+                if (!q) {
+                    renderProductGrid(App.state.products);
+                    return;
+                }
+
+                // Barcode Direct Match
+                const barcodeMatch = App.state.products.find(p => p.barcode === q);
+                if (barcodeMatch) {
+                    addToCart(barcodeMatch.id);
+                    document.getElementById('barcode-input').value = '';
+                    renderProductGrid(App.state.products);
+                    return;
+                }
+
+                // Text Search Filter
+                const filtered = App.state.products.filter(p => p.name.toLowerCase().includes(q));
+                renderProductGrid(filtered);
+            };
+
+            const addToCart = (productId) => {
+                const product = App.state.products.find(p => p.id === productId);
+                if (!product || product.stock <= 0) {
+                    App.showToast('Produkti nuk është në stok!', 'danger');
+                    return;
+                }
+
+                const existingItem = App.state.cart.find(ci => ci.product.id === productId);
+                if (existingItem) {
+                    if (existingItem.qty + 1 > product.stock) {
+                        App.showToast('Nuk ka stok të mjaftueshëm!', 'danger');
+                        return;
+                    }
+                    existingItem.qty++;
+                } else {
+                    App.state.cart.push({ product, qty: 1 });
+                }
+
+                renderCart();
+            };
+
+            const removeFromCart = (index) => {
+                App.state.cart.splice(index, 1);
+                renderCart();
+            };
+
+            const renderCart = () => {
+                const tbody = document.getElementById('cart-items');
+                tbody.innerHTML = '';
+
+                App.state.cart.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${App.sanitizeHTML(item.product.name)}</td>
+                        <td>
+                            <input type="number" min="1" max="${item.product.stock}" value="${item.qty}" style="width: 50px;" onchange="POS.updateQty(${index}, this.value)">
+                        </td>
+                        <td>${item.product.price * item.qty} ALL</td>
+                        <td><button class="btn btn-danger" onclick="POS.removeFromCart(${index})">X</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                updateTotals();
+            };
+
+            const updateQty = (index, value) => {
+                const qty = parseInt(value, 10);
+                if (isNaN(qty) || qty <= 0) {
+                    removeFromCart(index);
+                    return;
+                }
+
+                const item = App.state.cart[index];
+                if (qty > item.product.stock) {
+                    App.showToast('Sasia tejkalon stokun gjendje!', 'danger');
+                    renderCart();
+                    return;
+                }
+
+                item.qty = qty;
+                renderCart();
+            };
+
+            const updateTotals = () => {
+                const subtotal = App.state.cart.reduce((sum, i) => sum + (i.product.price * i.qty), 0);
+                const discount = parseFloat(document.getElementById('cart-discount').value) || 0;
+                const total = Math.max(0, subtotal - discount);
+
+                document.getElementById('cart-subtotal').innerText = `${subtotal.toFixed(0)} ALL`;
+                document.getElementById('cart-total').innerText = `${total.toFixed(0)} ALL`;
+            };
+
+            const checkout = () => {
+                if (App.state.cart.length === 0) {
+                    App.showToast('Karta është e bosh!', 'danger');
+                    return;
+                }
+
+                // Deduct stock safely
+                App.state.cart.forEach(item => {
+                    const prod = App.state.products.find(p => p.id === item.product.id);
+                    if (prod) {
+                        prod.stock -= item.qty;
+                    }
+                });
+
+                App.saveProducts();
+                App.state.cart = [];
+                document.getElementById('cart-discount').value = 0;
+                renderCart();
+                renderProductGrid(App.state.products);
+
+                App.showToast('Shitja u krye me sukses!', 'success');
+            };
+
+            return { init, handleSearch, addToCart, removeFromCart, updateQty, updateTotals, checkout };
+        })();
+
+        // Global Initialization
+        document.addEventListener('DOMContentLoaded', App.init);
+    </script>
 </body>
 </html>
